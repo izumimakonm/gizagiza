@@ -1,69 +1,41 @@
-/* ぎざぎざの見た目。シンプルで落ち着いた色。明るい画面と暗い画面の両方に対応。 */
+/* ぎざぎざの見た目。「ゆめかわ」：うすむらさき・水色・ミントのグラデーションと、きらきら。
+   スマホが暗い画面の設定でも、同じ明るい色で出す。
+   文字と背景の色の差は、読みやすい強さ（4.5 以上）にしてある。 */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  --plane: #f6f6f4; /* いちばん下の地の色 */
+  --plane: #ece6ff; /* いちばん下の地の色（この上にグラデーションを重ねる） */
   --surface: #ffffff; /* カードの色 */
-  --surface-2: #f0f0ed;
-  --ink: #191919;
-  --ink-2: #666666;
-  --line: #e7e7e4;
-  --line-strong: #c2c2c2;
+  --surface-2: #f0ecff;
+  --ink: #41366b;
+  --ink-2: #5f548a;
+  --line: #e6e1f6;
+  --line-strong: #c5bbe6;
 
   /* 現金とカードの色（色だけにたよらず、必ず名前とマークも付ける） */
-  --cash: #f47230;
-  --card: #257de0;
-  --cash-wash: rgba(244, 114, 48, 0.13);
-  --card-wash: rgba(37, 125, 224, 0.12);
+  --cash: #0fa39a;
+  --card: #8a5cf0;
+  --cash-wash: rgba(15, 163, 154, 0.14);
+  --card-wash: rgba(138, 92, 240, 0.13);
 
-  --save: #00896f; /* 貯金のグラフ */
-  --save-wash: rgba(0, 137, 111, 0.1);
-  --bar: #7b8794; /* 分類ごとの棒 */
-  --meter: #7b8794;
-  --meter-track: #e4e7ea;
+  --save: #3f86e8; /* 貯金のグラフ */
+  --save-wash: rgba(63, 134, 232, 0.12);
+  --bar: #8a74ee; /* 分類ごとの棒 */
+  --meter: #8a74ee;
+  --meter-track: #e9e4ff;
 
-  --neg: #cc3334; /* 使いすぎ */
-  --neg-wash: rgba(220, 60, 61, 0.14);
+  --neg: #c4264b; /* 使いすぎ */
+  --neg-wash: rgba(196, 38, 75, 0.12);
 
-  --primary: #191919;
-  --on-primary: #ffffff;
-  --backdrop: rgba(0, 0, 0, 0.38);
-  --nav-bg: rgba(255, 255, 255, 0.94);
+  --primary: #b9a6ff;
+  --primary-grad: linear-gradient(135deg, #b9a6ff, #8fd8e8); /* 大事なボタンの色 */
+  --on-primary: #33285c;
+  --backdrop: rgba(65, 54, 107, 0.4);
+  --nav-bg: rgba(252, 251, 255, 0.9);
 
-  --radius: 16px;
-  --font: system-ui, -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Segoe UI', sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --plane: #0b0b0b;
-    --surface: #191919;
-    --surface-2: #262626;
-    --ink: #efefef;
-    --ink-2: #9c9c9c;
-    --line: #303030;
-    --line-strong: #474747;
-
-    --cash: #e76624;
-    --card: #338ced;
-    --cash-wash: rgba(231, 102, 36, 0.2);
-    --card-wash: rgba(51, 140, 237, 0.2);
-
-    --save: #24b497;
-    --save-wash: rgba(36, 180, 151, 0.14);
-    --bar: #8b96a3;
-    --meter: #8b96a3;
-    --meter-track: #2c3035;
-
-    --neg: #ee6b6c;
-    --neg-wash: rgba(235, 98, 99, 0.2);
-
-    --primary: #efefef;
-    --on-primary: #111111;
-    --backdrop: rgba(0, 0, 0, 0.6);
-    --nav-bg: rgba(25, 25, 25, 0.94);
-  }
+  --radius: 22px;
+  --font: 'Hiragino Maru Gothic ProN', 'Hiragino Maru Gothic Pro', ui-rounded, 'Zen Maru Gothic', 'M PLUS Rounded 1c', system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
 }
 
 * {
@@ -73,6 +45,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  background: var(--plane);
 }
 
 html.sheet-open {
@@ -81,12 +54,20 @@ html.sheet-open {
 
 body {
   margin: 0;
-  background: var(--plane);
   color: var(--ink);
   font: 16px/1.55 var(--font);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overflow-wrap: anywhere;
+}
+
+/* 画面いっぱいの、動かないグラデーション */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(165deg, #efe5ff 0%, #dfeaff 48%, #d6f5ee 100%);
 }
 
 button,
@@ -152,8 +133,11 @@ p {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: calc(10px + env(safe-area-inset-top)) 0 10px;
-  background: var(--plane);
+  margin: 0 -16px 4px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background: rgba(244, 240, 255, 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 .header-title {
@@ -167,6 +151,13 @@ p {
   font-size: 17px;
   font-weight: 700;
   letter-spacing: 0.02em;
+}
+
+/* 名前のよこの、きらきら（読み上げには出さない） */
+.app-name::after {
+  content: ' ✦';
+  content: ' ✦' / '';
+  color: #a48cf5;
 }
 
 .header-period {
@@ -215,7 +206,7 @@ body.onboarding .app {
   background: var(--nav-bg);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid rgba(255, 255, 255, 0.8);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -261,11 +252,11 @@ body.onboarding .app {
   padding: 0 22px 0 16px;
   border: 0;
   border-radius: 27px;
-  background: var(--primary);
+  background: var(--primary-grad);
   color: var(--on-primary);
   font-size: 16px;
   font-weight: 700;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 20px rgba(110, 130, 230, 0.35);
 }
 
 .fab:active {
@@ -276,8 +267,9 @@ body.onboarding .app {
 
 .card {
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(110, 120, 220, 0.16);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -335,8 +327,37 @@ body.onboarding .app {
 
 /* 残りのお金 */
 .hero {
+  position: relative;
+  overflow: hidden;
   gap: 6px;
   padding: 18px 16px 16px;
+  background: linear-gradient(135deg, #ffffff 0%, #f6f3ff 55%, #eafaf6 100%);
+}
+
+/* カードの右上の、きらきら（読み上げには出さない） */
+.hero::before,
+.hero::after {
+  position: absolute;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.hero::before {
+  content: '✦';
+  content: '✦' / '';
+  top: 14px;
+  right: 18px;
+  font-size: 20px;
+  color: #b9a6ff;
+}
+
+.hero::after {
+  content: '✧';
+  content: '✧' / '';
+  top: 38px;
+  right: 44px;
+  font-size: 13px;
+  color: #6fcfbb;
 }
 
 .hero-value {
@@ -344,6 +365,16 @@ body.onboarding .app {
   font-weight: 700;
   line-height: 1.12;
   letter-spacing: -0.02em;
+}
+
+/* 大きい数字だけ、グラデーションの文字にする（使いすぎの赤と「—」はそのまま） */
+.hero-value:not(.neg):not(.blank) {
+  align-self: flex-start;
+  background: linear-gradient(90deg, #8a5cf0, #3f86e8 55%, #0e9a8c);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .hero-value.neg,
@@ -953,7 +984,7 @@ body.onboarding .app {
   min-height: 50px;
   padding: 10px 16px;
   border: 1px solid transparent;
-  border-radius: 14px;
+  border-radius: 999px;
   font-size: 16px;
   font-weight: 700;
   text-align: center;
@@ -965,7 +996,7 @@ body.onboarding .app {
 }
 
 .btn.primary {
-  background: var(--primary);
+  background: var(--primary-grad);
   color: var(--on-primary);
 }
 
@@ -1080,7 +1111,7 @@ body.onboarding .app {
   min-height: 48px;
   padding: 10px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--surface);
   font-size: 16px; /* 16px より小さいと iPhone が画面を拡大してしまう */
   -webkit-appearance: none;
@@ -1120,7 +1151,7 @@ textarea.input {
   min-height: 48px;
   padding: 0 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: 16px;
   background: var(--surface);
 }
 
@@ -1211,8 +1242,8 @@ textarea.input {
 }
 
 .chip[aria-checked='true'] {
-  border-color: var(--primary);
-  background: var(--primary);
+  border-color: transparent;
+  background: var(--primary-grad);
   color: var(--on-primary);
   font-weight: 700;
 }

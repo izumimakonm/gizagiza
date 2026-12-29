@@ -3,7 +3,7 @@
 // ここがあつかうのはアプリの本体だけ。入力したお金のデータにはさわらない。
 
 // 本体を変えたら、この名前の数字を1つ上げる（古いとっておきを消すため）
-const CACHE = 'gizagiza-shell-v3';
+const CACHE = 'gizagiza-shell-v4';
 const SHELL = [
   './',
   'index.html',
