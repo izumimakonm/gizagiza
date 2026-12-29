@@ -2,7 +2,8 @@
 // 開くたびに、うらで新しい本体を取りに行く。新しくなった分は、次に開いたときから使われる。
 // ここがあつかうのはアプリの本体だけ。入力したお金のデータにはさわらない。
 
-const CACHE = 'gizagiza-shell-v2';
+// 本体を変えたら、この名前の数字を1つ上げる（古いとっておきを消すため）
+const CACHE = 'gizagiza-shell-v3';
 const SHELL = [
   './',
   'index.html',
@@ -14,16 +15,18 @@ const SHELL = [
   'js/logic.js',
   'js/store.js',
   'js/charts.js',
-  'icons/icon-180.png',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
+  // アイコンのアドレスは index.html・manifest.webmanifest と同じ書き方にそろえる
+  'icons/icon-180.png?v=2',
+  'icons/icon-192.png?v=2',
+  'icons/icon-512.png?v=2',
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(SHELL))
+      // ブラウザが持っている古い写しを使わず、かならず新しいものを取りに行く
+      .then((cache) => cache.addAll(SHELL.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting()),
   );
 });
