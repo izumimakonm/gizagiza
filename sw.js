@@ -2,7 +2,7 @@
 // 開くたびに、うらで新しい本体を取りに行く。新しくなった分は、次に開いたときから使われる。
 // ここがあつかうのはアプリの本体だけ。入力したお金のデータにはさわらない。
 
-const CACHE = 'gizagiza-shell-v1';
+const CACHE = 'gizagiza-shell-v2';
 const SHELL = [
   './',
   'index.html',
