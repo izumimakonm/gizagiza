@@ -3,7 +3,7 @@
 // ここがあつかうのはアプリの本体だけ。入力したお金のデータにはさわらない。
 
 // 本体を変えたら、この名前の数字を1つ上げる（古いとっておきを消すため）
-const CACHE = 'gizagiza-shell-v4';
+const CACHE = 'gizagiza-shell-v5';
 const SHELL = [
   './',
   'index.html',
@@ -16,9 +16,9 @@ const SHELL = [
   'js/store.js',
   'js/charts.js',
   // アイコンのアドレスは index.html・manifest.webmanifest と同じ書き方にそろえる
-  'icons/icon-180.png?v=2',
-  'icons/icon-192.png?v=2',
-  'icons/icon-512.png?v=2',
+  'icons/icon-180.png?v=3',
+  'icons/icon-192.png?v=3',
+  'icons/icon-512.png?v=3',
 ];
 
 self.addEventListener('install', (event) => {

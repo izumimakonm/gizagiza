@@ -1,6 +1,7 @@
 // アイコンの画像を作る。  node tools/make-icons.mjs
 // ほかの道具を入れなくても動くように、形を計算で描いて PNG に書き出している。
-// 絵がら：こい色の地に、ふちが ぎざぎざ の白いコインと「¥」。
+// 絵がら：うすむらさき・水色・ミントのグラデーションの地に、
+//         ふちが ぎざぎざ の白いコインと「¥」、まわりに きらきら。（アプリの「ゆめかわ」の色）
 
 import { deflateSync, crc32 } from 'node:zlib';
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -10,13 +11,30 @@ import { dirname, join } from 'node:path';
 const outDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'icons');
 mkdirSync(outDir, { recursive: true });
 
-const BG = [0x1f, 0x29, 0x2e];
-const FG = [0xf6, 0xf6, 0xf4];
+const hex = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const clamp01 = (t) => Math.max(0, Math.min(1, t));
+/** 3つの色を、0〜1 の位置でなめらかにつなぐ */
+const grad3 = (stops, t) => (t < 0.5 ? mix(stops[0], stops[1], clamp01(t * 2)) : mix(stops[1], stops[2], clamp01((t - 0.5) * 2)));
+
+const BG = ['#b9a6ff', '#9fc4ff', '#8fe2d2'].map(hex); // 地：左上 → 右下
+const COIN = hex('#ffffff');
+const RIM = hex('#d6cbfa');
+const YEN = ['#8a5cf0', '#3f86e8', '#0e9a8c'].map(hex); // 「¥」：左 → 右
+const SHADOW = hex('#5a4bc8');
+const SPARK = hex('#ffffff');
 
 // 0〜1 の座標で形を決める
 const coin = { cx: 0.5, cy: 0.5, r: 0.312, teeth: 20, toothH: 0.022 }; // ふちの ぎざぎざ
 const rim = { r: 0.25, w: 0.014 }; // コインの内がわの線
 const strokeW = 0.046;
+const shadow = { dy: 0.022, blur: 0.05, alpha: 0.3 }; // コインの下のかげ
+// きらきら（4つのとがりがある星）：[まん中のx, まん中のy, 大きさ]
+const sparks = [
+  [0.815, 0.185, 0.078],
+  [0.195, 0.79, 0.056],
+  [0.885, 0.36, 0.03],
+];
 const yen = [
   [0.388, 0.343, 0.5, 0.499], // 左ななめ
   [0.612, 0.343, 0.5, 0.499], // 右ななめ
@@ -35,16 +53,30 @@ function distSeg(px, py, [x1, y1, x2, y2]) {
   return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
 }
 
+/** コインのふちまでの きょり（中はマイナス、外はプラス） */
+function coinDist(dx, dy) {
+  const edge = coin.r + coin.toothH * tri((Math.atan2(dy, dx) / (2 * Math.PI)) * coin.teeth);
+  return Math.hypot(dx, dy) - edge;
+}
+
+/** きらきら の中かどうか */
+const inSpark = (x, y) => sparks.some(([cx, cy, s]) => Math.abs((x - cx) / s) ** 0.6 + Math.abs((y - cy) / s) ** 0.6 <= 1);
+
 /** その点の色 */
 function colorAt(x, y) {
   const dx = x - coin.cx;
   const dy = y - coin.cy;
-  const r = Math.hypot(dx, dy);
-  const edge = coin.r + coin.toothH * tri((Math.atan2(dy, dx) / (2 * Math.PI)) * coin.teeth);
-  if (r > edge) return BG;
-  if (Math.abs(r - rim.r) <= rim.w / 2) return BG;
-  if (yen.some((s) => distSeg(x, y, s) <= strokeW / 2)) return BG;
-  return FG;
+  if (coinDist(dx, dy) > 0) {
+    // コインの外：グラデーションの地 ＋ コインのかげ ＋ きらきら
+    if (inSpark(x, y)) return SPARK;
+    const bg = grad3(BG, (x + y) / 2);
+    const d = coinDist(dx, dy - shadow.dy);
+    const a = d <= 0 ? shadow.alpha : shadow.alpha * clamp01(1 - d / shadow.blur) ** 2;
+    return mix(bg, SHADOW, a);
+  }
+  if (Math.abs(Math.hypot(dx, dy) - rim.r) <= rim.w / 2) return RIM;
+  if (yen.some((s) => distSeg(x, y, s) <= strokeW / 2)) return grad3(YEN, (x - 0.388) / (0.612 - 0.388));
+  return COIN;
 }
 
 function png(size) {
